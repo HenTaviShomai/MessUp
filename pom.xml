@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <!--固定 -->
+    <modelVersion>4.0.0</modelVersion>
+    <!--项目坐标-->
+    <groupId>Indev</groupId>
+    <artifactId>Project_dev</artifactId>
+    <version>NonVersion</version>
+    <!--可选-->
+    <name>无版本学习Lesson</name>
+
+
+
+
+
+    <properties>
+        <java.version>11</java.version>
+        <maven.compolier.source>11</maven.compolier.source>
+        <maven.compolier.target>11</maven.compolier.target>
+    </properties>
+
+
+
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-core</artifactId>
+            <version>6.0.0</version>
+        </dependency>
+    </dependencies>
+    <!--scope（依赖范围）→ 控制 jar 包在哪里生效-->
+    <!--
+            scope           编译	测试	运行	示例
+            compile（默认）	✅	✅	✅	spring-core
+            test	        ❌	✅	❌	junit
+            provided    	✅	✅	❌	servlet-api
+            runtime     	❌	✅	✅	mysql驱动
+            system      	✅	✅	❌	本地jar（不推荐）
+    -->
+
+</project>

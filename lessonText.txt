@@ -1,0 +1,262 @@
+# Maven 易混淆概念全解析
+
+## 一、核心三兄弟：dependency vs plugin vs parent
+
+| 对比维度 | **dependency** | **plugin** | **parent** |
+|---------|---------------|------------|-------------|
+| **一句话** | 代码运行时需要的jar包 | 构建过程中需要的工具 | 继承配置的父项目 |
+| **什么时候用** | 代码里import某个类时 | 执行mvn命令做某件事时 | 多个子项目共享配置时 |
+| **影响范围** | 类路径（classpath） | 构建生命周期 | 整个pom配置 |
+| **是否打包进最终产物** | 大部分会（除了test/provided） | 不会 | 不会 |
+
+### 举例让你秒懂
+
+```xml
+<!-- dependency：代码里要用 -->
+<dependency>
+    <groupId>com.google.code.gson</groupId>
+    <artifactId>gson</artifactId>  <!-- 你要用 new Gson()，就需要它 -->
+</dependency>
+
+<!-- plugin：构建时需要 -->
+<plugin>
+    <groupId>org.apache.maven.plugins</groupId>
+    <artifactId>maven-compiler-plugin</artifactId>  <!-- 执行 mvn compile 时需要它来编译 -->
+</plugin>
+
+<!-- parent：继承爸爸的配置 -->
+<parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>  <!-- 继承它的依赖版本、插件配置 -->
+</parent>
+```
+
+**记忆口诀**：dependency 是**食材**（运行时吃），plugin 是**厨具**（做饭时用），parent 是**菜谱模板**（照搬配置）
+
+---
+
+## 二、dependency 相关的易混淆概念
+
+### 1. dependency vs dependencyManagement
+
+| | **dependency** | **dependencyManagement** |
+|---|---------------|--------------------------|
+| 位置 | 写在 `<dependencies>` 里 | 写在 `<dependencyManagement>` 里 |
+| 作用 | 真正引入依赖 | 只声明版本，不实际引入 |
+| 子项目 | 子项目会继承 | 子项目需要用 `<dependency>` 再写一遍（无需版本）|
+
+```xml
+<!-- 父工程 -->
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>5.9.2</version>   <!-- 声明版本 -->
+        </dependency>
+    </dependencies>
+</dependencyManagement>
+
+<!-- 子工程 -->
+<dependencies>
+    <dependency>
+        <groupId>junit</groupId>
+        <artifactId>junit</artifactId>
+        <!-- 不用写版本，自动用父工程声明的 -->
+    </dependency>
+</dependencies>
+```
+
+### 2. dependencies vs dependency（单复数）
+- `<dependencies>`：容器标签，里面放多个 `<dependency>`
+- `<dependency>`：单个依赖
+
+---
+
+## 三、plugin 相关的易混淆概念
+
+### 1. plugin vs pluginManagement
+
+完全类比 dependency，**一模一样的关系**：
+
+| | **plugin** | **pluginManagement** |
+|---|-----------|---------------------|
+| 写在 | `<plugins>` | `<pluginManagement>` |
+| 作用 | 真正执行插件 | 只声明插件配置，不执行 |
+| 子项目 | 子项目会执行 | 子项目需要用 `<plugin>` 再引用 |
+
+```xml
+<!-- 父工程：声明但不用 -->
+<pluginManagement>
+    <plugins>
+        <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-compiler-plugin</artifactId>
+            <version>3.11.0</version>
+            <configuration>
+                <source>17</source>
+            </configuration>
+        </plugin>
+    </plugins>
+</pluginManagement>
+
+<!-- 子工程：真正使用 -->
+<plugins>
+    <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <!-- 继承父工程的 version 和 configuration -->
+    </plugin>
+</plugins>
+```
+
+### 2. plugin vs dependency 都能引入jar，区别是什么？
+
+```xml
+<!-- 通过 dependency 引入 -->
+<dependency>
+    <groupId>org.apache.commons</groupId>
+    <artifactId>commons-lang3</artifactId>
+</dependency>
+<!-- 代码里可以直接用 StringUtils -->
+
+<!-- 通过 plugin 引入 -->
+<plugin>
+    <groupId>org.apache.maven.plugins</groupId>
+    <artifactId>maven-surefire-plugin</artifactId>
+</plugin>
+<!-- 代码里不能用，它只是 mvn test 时的一个工具 -->
+```
+
+---
+
+## 四、parent 相关的易混淆概念
+
+### 1. parent vs dependency（多模块场景）
+
+| | **parent** | **dependency** |
+|---|-----------|----------------|
+| 关系 | 父子继承 | 普通引用 |
+| 能继承什么 | 所有配置（properties、依赖版本、插件等） | 只有代码层面的类 |
+| 典型场景 | `spring-boot-starter-parent` | `spring-boot-starter-web` |
+
+```xml
+<!-- 方式一：parent继承 -->
+<parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.1.0</version>
+</parent>
+<!-- 自动获得了：Java版本配置、插件管理、大量依赖版本管理 -->
+
+<!-- 方式二：dependency依赖 -->
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-web</artifactId>
+    <version>3.1.0</version>
+</dependency>
+<!-- 只能获得代码里能import的类 -->
+```
+
+### 2. parent vs module（双向关系）
+
+```xml
+<!-- 父工程里写 module：声明有哪些孩子 -->
+<modules>
+    <module>child-a</module>
+    <module>child-b</module>
+</modules>
+
+<!-- 子工程里写 parent：声明爸爸是谁 -->
+<parent>
+    <groupId>com.example</groupId>
+    <artifactId>parent-project</artifactId>
+    <version>1.0.0</version>
+</parent>
+```
+
+**这是双向绑定**：爸爸知道孩子列表，孩子知道爸爸是谁。缺一个都不行。
+
+---
+
+## 五、完整对照表（收藏用）
+
+| 概念 | 容器标签 | 单个标签 | 管理版容器 | 作用 |
+|------|---------|---------|-----------|------|
+| **依赖** | `<dependencies>` | `<dependency>` | `<dependencyManagement>` | 运行时需要的jar |
+| **插件** | `<plugins>` | `<plugin>` | `<pluginManagement>` | 构建时需要的工具 |
+| **继承** | 不适用 | `<parent>` | 不适用 | 继承父工程配置 |
+| **模块** | `<modules>` | `<module>` | 不适用 | 声明子模块列表 |
+
+---
+
+## 六、实际项目举例
+
+```xml
+<project>
+    <!-- 1. parent：继承Spring Boot -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.1.0</version>
+    </parent>
+
+    <groupId>com.myapp</groupId>
+    <artifactId>my-app</artifactId>
+
+    <!-- 2. dependencyManagement：统一管理自己子模块的版本 -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.myapp</groupId>
+                <artifactId>common-utils</artifactId>
+                <version>1.0.0</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <!-- 3. dependencies：真正使用的依赖 -->
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.myapp</groupId>
+            <artifactId>common-utils</artifactId>
+        </dependency>
+    </dependencies>
+
+    <!-- 4. plugins：构建插件 -->
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+```
+
+---
+
+## 记忆思维导图
+
+```
+Maven配置
+│
+├── 给代码用的 → dependency
+│   ├── 直接引入 → dependencies/dependency
+│   └── 统一版本 → dependencyManagement（父工程声明版本）
+│
+├── 给构建用的 → plugin
+│   ├── 直接执行 → plugins/plugin
+│   └── 统一配置 → pluginManagement（父工程声明配置）
+│
+└── 给结构用的 → parent/module
+    ├── 继承爸爸 → parent（子写）
+    └── 声明孩子 → modules/module（父写）
+```
+
+还有什么概念觉得混淆的？我可以继续帮你理清。
