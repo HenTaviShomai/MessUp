@@ -1,0 +1,17 @@
+{
+  "tests": 1,
+  "name": "AllTests",
+  "testsuites": [
+    {
+      "name": "ServerTest",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "Init",
+          "file": "\/Users\/kerbear\/Desktop\/SonarQube\/cpp-demo-main\/test\/ServerTest.cpp",
+          "line": 10
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+/usr/bin/c++   --coverage -arch arm64 -Wl,-search_paths_first -Wl,-headerpad_max_install_names CMakeFiles/unit_tests.dir/ServerTest.cpp.o -o ../unit_tests   -L/opt/homebrew/opt/json-c/lib  -Wl,-rpath,/opt/homebrew/opt/json-c/lib ../lib/libgtest_main.a -ljson-c ../lib/libgtest.a

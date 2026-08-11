@@ -1,0 +1,13 @@
+{
+	"InstallScripts" : 
+	[
+		"/Users/kerbear/Desktop/SonarQube/cpp-demo-main/build/cmake_install.cmake",
+		"/Users/kerbear/Desktop/SonarQube/cpp-demo-main/build/src/Server/cmake_install.cmake",
+		"/Users/kerbear/Desktop/SonarQube/cpp-demo-main/build/src/Client/cmake_install.cmake",
+		"/Users/kerbear/Desktop/SonarQube/cpp-demo-main/build/test/cmake_install.cmake",
+		"/Users/kerbear/Desktop/SonarQube/cpp-demo-main/build/_deps/googletest-build/cmake_install.cmake",
+		"/Users/kerbear/Desktop/SonarQube/cpp-demo-main/build/_deps/googletest-build/googlemock/cmake_install.cmake",
+		"/Users/kerbear/Desktop/SonarQube/cpp-demo-main/build/_deps/googletest-build/googletest/cmake_install.cmake"
+	],
+	"Parallel" : false
+}
